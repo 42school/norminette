@@ -1,0 +1,38 @@
+[36mko_comma_operator.c[0m - [32mIsFuncDeclaration[0m In "GlobalScope" from "None" line 1":
+		<INT> <TAB> <IDENTIFIER=ft_comma> <LPARENTHESIS> <INT> <SPACE> <MULT> <IDENTIFIER=ptr> <COMMA> <SPACE> <INT> <SPACE> <IDENTIFIER=a> <COMMA> <SPACE> <INT> <SPACE> <IDENTIFIER=b> <RPARENTHESIS> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsBlockStart[0m In "Function" from "GlobalScope" line 2":
+		<LBRACE> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "Function" from "GlobalScope" line 3":
+		<TAB> <IDENTIFIER=a> <SPACE> <ASSIGN> <SPACE> <LPARENTHESIS> <IDENTIFIER=ft_free> <LPARENTHESIS> <IDENTIFIER=ptr> <RPARENTHESIS> <COMMA> <SPACE> <CONSTANT=0> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsControlStatement[0m In "Function" from "GlobalScope" line 4":
+		<TAB> <IF> <SPACE> <LPARENTHESIS> <LPARENTHESIS> <IDENTIFIER=ft_free> <LPARENTHESIS> <IDENTIFIER=ptr> <RPARENTHESIS> <COMMA> <SPACE> <IDENTIFIER=a> <RPARENTHESIS> <RPARENTHESIS> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsExpressionStatement[0m In "ControlStructure" from "Function" line 5":
+		<TAB> <TAB> <RETURN> <SPACE> <LPARENTHESIS> <IDENTIFIER=b> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsControlStatement[0m In "Function" from "GlobalScope" line 6":
+		<TAB> <WHILE> <SPACE> <LPARENTHESIS> <IDENTIFIER=a> <INC> <COMMA> <SPACE> <IDENTIFIER=b> <RPARENTHESIS> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "ControlStructure" from "Function" line 7":
+		<TAB> <TAB> <IDENTIFIER=b> <DEC> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsFunctionCall[0m In "Function" from "GlobalScope" line 8":
+		<TAB> <IDENTIFIER=ft_use> <LPARENTHESIS> <LPARENTHESIS> <IDENTIFIER=ft_free> <LPARENTHESIS> <IDENTIFIER=ptr> <RPARENTHESIS> <COMMA> <SPACE> <IDENTIFIER=a> <RPARENTHESIS> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "Function" from "GlobalScope" line 9":
+		<TAB> <IDENTIFIER=a> <SPACE> <ASSIGN> <SPACE> <IDENTIFIER=ptr> <LBRACKET> <IDENTIFIER=b> <COMMA> <SPACE> <IDENTIFIER=a> <RBRACKET> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "Function" from "GlobalScope" line 10":
+		<TAB> <IDENTIFIER=a> <SPACE> <ASSIGN> <SPACE> <IDENTIFIER=ft_max> <LPARENTHESIS> <IDENTIFIER=ft_max> <LPARENTHESIS> <IDENTIFIER=a> <COMMA> <SPACE> <IDENTIFIER=b> <RPARENTHESIS> <COMMA> <SPACE> <IDENTIFIER=b> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsFunctionCall[0m In "Function" from "GlobalScope" line 11":
+		<TAB> <IDENTIFIER=ft_use> <LPARENTHESIS> <IDENTIFIER=a> <COMMA> <SPACE> <IDENTIFIER=ft_max> <LPARENTHESIS> <IDENTIFIER=a> <COMMA> <SPACE> <IDENTIFIER=b> <RPARENTHESIS> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "Function" from "GlobalScope" line 12":
+		<TAB> <IDENTIFIER=ptr> <SPACE> <ASSIGN> <SPACE> <LPARENTHESIS> <IDENTIFIER=t_pt> <RPARENTHESIS> <LBRACE> <IDENTIFIER=a> <COMMA> <SPACE> <IDENTIFIER=b> <RBRACE> <DOT> <IDENTIFIER=x> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsAssignation[0m In "Function" from "GlobalScope" line 13":
+		<TAB> <IDENTIFIER=a> <SPACE> <ASSIGN> <SPACE> <SIZEOF> <LPARENTHESIS> <INT> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsExpressionStatement[0m In "Function" from "GlobalScope" line 14":
+		<TAB> <RETURN> <SPACE> <LPARENTHESIS> <IDENTIFIER=ft_free> <LPARENTHESIS> <IDENTIFIER=ptr> <RPARENTHESIS> <COMMA> <SPACE> <CONSTANT=0> <RPARENTHESIS> <SEMI_COLON> <NEWLINE>
+[36mko_comma_operator.c[0m - [32mIsBlockEnd[0m In "Function" from "GlobalScope" line 15":
+		<RBRACE> <NEWLINE>
+ko_comma_operator.c: Error!
+Error: INVALID_HEADER       (line:   1, col:   1):	Missing or invalid 42 header
+Error: TOO_MANY_INSTR       (line:   3, col:  22):	Too many instructions on a single line
+Error: TOO_MANY_INSTR       (line:   4, col:  22):	Too many instructions on a single line
+Error: TOO_MANY_INSTR       (line:   6, col:  15):	Too many instructions on a single line
+Error: TOO_MANY_INSTR       (line:   8, col:  25):	Too many instructions on a single line
+Error: TOO_MANY_INSTR       (line:   9, col:  14):	Too many instructions on a single line
+Error: TOO_MANY_INSTR       (line:  14, col:  25):	Too many instructions on a single line
