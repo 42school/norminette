@@ -206,9 +206,12 @@ Pull requests, suggestions and issues are welcome!
 
             \item Only one instruction or control structure per line is allowed. Eg.: Assignment in
               a control structure is forbidden, two or multiple assignments on the same line is forbidden,
-              a newline is needed at the end of a control structure, ... . This
-              reaches inside a return: a comma between its parentheses separates
-              two instructions and is forbidden.
+              a newline is needed at the end of a control structure, ... . A comma
+              that chains two expressions (the comma operator) makes two instructions
+              and is forbidden everywhere: in a return, an assignment, a condition or
+              an argument, e.g. \texttt{return (free(ptr), NULL);}. The commas that
+              separate the arguments of a function call or the values of an
+              initializer are allowed.
 
             \item An instruction or control structure can be split into multiple lines when needed.
               The following lines created must be indented compared to the first line,

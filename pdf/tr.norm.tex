@@ -103,8 +103,10 @@ sütun olarak sayılmamakta, karşılık geldiği boşluk sayısı kadar dikkate
                 \item Her fonksiyon yeni bir satır başı ile ayrılmalıdır. Herhangi bir yorum veya ön işlemci, fonksiyonun hemen
 üzerinde yer alabilir. Satır başı bir önceki fonksiyondan sonra gelir.
 
-                \item Her satırda tek bir talimat yer almalıdır. Bu kural bir \texttt{return} içine de
-uzanır: parantezleri arasındaki bir virgül iki talimatı ayırır ve yasaktır.
+                \item Her satırda tek bir talimat yer almalıdır. İki ifadeyi zincirleyen bir virgül
+(virgül operatörü) iki talimat sayılır ve her yerde yasaktır: bir \texttt{return}, bir atama,
+bir koşul veya bir argüman içinde, örneğin \texttt{return (free(ptr), NULL);}. Bir fonksiyon
+çağrısının argümanlarını veya bir ilklendiricinin değerlerini ayıran virgüllere izin verilir.
 
                 \item Boş bir satır mutlaka boş olmalıdır: herhangi bir boşluk veya tab olmamalıdır.
 

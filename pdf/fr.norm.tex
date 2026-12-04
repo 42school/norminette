@@ -154,9 +154,12 @@
                     Tout commentaire ou préprocesseur peut se trouver juste au-dessus
                     de la fonction. Le saut de ligne se trouve après la fonction précédente.
 
-                \item Une seule instruction par ligne. Cela vaut à l’intérieur d’un
-                \texttt{return} : une virgule entre ses parenthèses sépare deux instructions
-                et est interdite.
+                \item Une seule instruction par ligne. Une virgule qui enchaîne deux
+                expressions (l’opérateur virgule) fait deux instructions et est interdite
+                partout : dans un \texttt{return}, une affectation, une condition ou un
+                argument, par exemple \texttt{return (free(ptr), NULL);}. Les virgules qui
+                séparent les arguments d’un appel de fonction ou les valeurs d’un
+                initialiseur sont autorisées.
 
                 \item Une ligne vide doit être vide. Elle ne doit pas contenir d’espace ou de tabulation.
 

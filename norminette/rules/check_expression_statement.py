@@ -45,18 +45,36 @@ class CheckExpressionStatement(Rule, Check):
         "IsCast",
     )
 
-    def check_comma_operator(self, context, start, end):
-        """A comma between the parentheses of a return separates instructions,
-        the norm allows only one per line. A comma nested deeper belongs to a
-        call and is left alone.
+    def opens_call(self, context, pos):
+        """True when the parenthesis at 'pos' holds the arguments of a call."""
+        before = pos - 1
+        while context.check_token(before, ["SPACE", "TAB", "ESCAPED_NEWLINE"]):
+            before -= 1
+        return context.check_token(
+            before, ["IDENTIFIER", "RPARENTHESIS", "RBRACKET", "SIZEOF"]
+        )
+
+    def check_comma_operator(self, context):
+        """A comma operator chains two instructions, the norm allows one per
+        line. Commas between call arguments or inside an initializer are
+        separators and are left alone, so is a comma at the top of the
+        statement, which the instruction count already reports.
         """
-        depth = 0
-        for i in range(start, end):
+        opened = []
+        for i in range(0, context.tkn_scope):
             if context.check_token(i, ["LPARENTHESIS", "LBRACKET", "LBRACE"]):
-                depth += 1
+                opened.append(i)
             elif context.check_token(i, ["RPARENTHESIS", "RBRACKET", "RBRACE"]):
-                depth -= 1
-            elif depth == 1 and context.check_token(i, "COMMA"):
+                if opened:
+                    opened.pop()
+            elif opened and context.check_token(i, "COMMA"):
+                inner = opened[-1]
+                if context.check_token(inner, "LBRACE"):
+                    continue
+                if context.check_token(inner, "LPARENTHESIS") and self.opens_call(
+                    context, inner
+                ):
+                    continue
                 context.new_error("TOO_MANY_INSTR", context.peek_token(i))
                 return
 
@@ -66,6 +84,7 @@ class CheckExpressionStatement(Rule, Check):
         exception of sizeof
         Return values in a function must be contained in parenthesis
         """
+        self.check_comma_operator(context)
         i = 0
         while context.check_token(i, ["SEMI_COLON", "NEWLINE"]) is False:
             if context.check_token(i, kw) is True:
@@ -90,9 +109,7 @@ class CheckExpressionStatement(Rule, Check):
                     context.new_error("RETURN_PARENTHESIS", context.peek_token(tmp))
                     return False, 0
                 elif context.check_token(tmp, "SEMI_COLON") is False:
-                    end = context.skip_nest(tmp)
-                    self.check_comma_operator(context, tmp, end)
-                    tmp = end + 1
+                    tmp = context.skip_nest(tmp) + 1
                     if context.check_token(tmp, "SEMI_COLON") is False:
                         context.new_error("RETURN_PARENTHESIS", context.peek_token(tmp))
                         return False, 0
