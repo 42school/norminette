@@ -75,9 +75,6 @@ class CheckVariableDeclaration(Rule, Check):
             elif context.check_token(tmp, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             tmp += 1
-        # The declared object is an array when its name is directly
-        # followed by `[`. This is evaluated per declarator because a
-        # declaration can contain more than one comma-separated declarator.
         def is_array_declarator(pos):
             pos = context.skip_ws(pos, nl=True)
             while context.peek_token(pos) and not context.check_token(
@@ -115,8 +112,6 @@ class CheckVariableDeclaration(Rule, Check):
             if context.check_token(i, "COMMA") is True:
                 if passed_assign is False:
                     context.new_error("MULT_DECL_LINE", context.peek_token(i))
-                # A top-level comma starts the next declarator. Initializer
-                # braces and parenthesized expressions are skipped above.
                 is_array = is_array_declarator(i + 1)
             i += 1
         return False, 0
