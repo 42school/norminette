@@ -93,13 +93,17 @@ class CheckVariableDeclaration(Rule, Check):
                 passed_assign = True
                 rhs = context.skip_ws(i + 1, nl=True)
                 if context.check_token(rhs, "LBRACE") is True:
+                    if is_array is True:
+                        i = context.skip_nest(rhs)
+                        i += 1
+                        continue
+                
                     if (
-                        is_array is False
-                        and static_or_const is False
+                        static_or_const is False
                         and context.scope.name != "GlobalScope"
                     ):
                         context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
-                    i = context.skip_nest(rhs)
+                
                     i += 1
                     continue
             if context.check_token(i, ["STATIC", "CONST"]) is True:
