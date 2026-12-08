@@ -273,3 +273,21 @@ def test_an_array_initializer_does_not_excuse_its_neighbours():
     ]
     assert len(errors) == 1
     assert errors[0].highlights[0].lineno == 4
+
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        pytest.param("int\ta[2] = {1, 2}, b = 3;", id="scalar-assignment"),
+        pytest.param("int\ta[2] = {1, 2}, b = {3};", id="scalar-brace-initializer"),
+    ],
+)
+def test_array_initialization_exception_does_not_leak_to_other_declarators(
+    declaration,
+):
+    errors = names(check(in_function(declaration, "")))
+    assert "DECL_ASSIGN_LINE" in errors
+    assert "MULT_DECL_LINE" not in errors
+
+

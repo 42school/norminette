@@ -75,40 +75,48 @@ class CheckVariableDeclaration(Rule, Check):
             elif context.check_token(tmp, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             tmp += 1
-        # The declared object is an array when
-        # its name is directly followed by `[`
-        # `int a[2]` & `int *a[2]` & `void (*a[2])(void)` are arrays
-        # but `int (*a)[2]` is pointer to an array
-        tmp = context.check_type_specifier(0)[1]
-        while context.peek_token(tmp) and not context.check_token(
-            tmp, ["IDENTIFIER", "SEMI_COLON"] + assigns
-        ):
-            tmp += 1
-        is_array = context.check_token(tmp, "IDENTIFIER") is True and bool(
-            context.check_token(context.skip_ws(tmp + 1), "LBRACKET")
-        )
+        # The declared object is an array when its name is directly
+        # followed by `[`. This is evaluated per declarator because a
+        # declaration can contain more than one comma-separated declarator.
+        def is_array_declarator(pos):
+            pos = context.skip_ws(pos, nl=True)
+            while context.peek_token(pos) and not context.check_token(
+                pos, ["IDENTIFIER", "COMMA", "SEMI_COLON"] + assigns
+            ):
+                pos += 1
+            return context.check_token(pos, "IDENTIFIER") is True and bool(
+                context.check_token(context.skip_ws(pos + 1, nl=True), "LBRACKET")
+            )
+
+        is_array = is_array_declarator(context.check_type_specifier(0)[1])
         while context.peek_token(i) and context.check_token(i, "SEMI_COLON") is False:
             if context.check_token(i, "LPARENTHESIS") is True:
                 i = context.skip_nest(i)
             if context.check_token(i, "ASSIGN") is True:
                 passed_assign = True
+                rhs = context.skip_ws(i + 1, nl=True)
+                if context.check_token(rhs, "LBRACE") is True:
+                    if (
+                        is_array is False
+                        and static_or_const is False
+                        and context.scope.name != "GlobalScope"
+                    ):
+                        context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
+                    i = context.skip_nest(rhs)
+                    i += 1
+                    continue
             if context.check_token(i, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             if context.check_token(i, assigns) is True and static_or_const is False:
                 if context.scope.name == "GlobalScope":
                     i += 1
                     continue
-                if (
-                    is_array is True
-                    and context.check_token(i, "ASSIGN") is True
-                    and context.check_token(context.skip_ws(i + 1, nl=True), "LBRACE")
-                ):
-                    # Arrays may be initialised at declaration
-                    # like `int a[2] = {1, 2};`
-                    i += 1
-                    continue
                 context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
-            if context.check_token(i, "COMMA") is True and passed_assign is False:
-                context.new_error("MULT_DECL_LINE", context.peek_token(i))
+            if context.check_token(i, "COMMA") is True:
+                if passed_assign is False:
+                    context.new_error("MULT_DECL_LINE", context.peek_token(i))
+                # A top-level comma starts the next declarator. Initializer
+                # braces and parenthesized expressions are skipped above.
+                is_array = is_array_declarator(i + 1)
             i += 1
         return False, 0
