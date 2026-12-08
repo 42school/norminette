@@ -199,9 +199,11 @@ def test_an_unsupported_extension_is_a_failure(tmp_path):
     path.write_text("hello\n")
     assert norminette(str(path)).returncode == 1
 
+
 def in_function(*lines):
     body = "".join(f"\t{line}\n" if line else "\n" for line in lines)
     return f"int\tmain(void)\n{{\n{body}\treturn (0);\n}}\n"
+
 
 @pytest.mark.parametrize(
     "declaration",
@@ -213,18 +215,29 @@ def in_function(*lines):
         pytest.param(["int\tmatrix[2][3] = {{1, 2, 3}, {4, 5, 6}};"], id="matrix"),
         pytest.param(["char\tname[] = {'C', 'e', 'n', '\\0'};"], id="char"),
         pytest.param(["int\t*ptrs[2] = {&a, &b};"], id="array-of-pointers"),
-        pytest.param(["void\t(*fns[2])(void) = {a, b};"], id="array-of-function-pointers"),
-        pytest.param(["int\t(*fns[2][2])(int) = {{a, b}, {c, d}};"], id="matrix-of-function-pointers",),
+        pytest.param(
+            ["void\t(*fns[2])(void) = {a, b};"], id="array-of-function-pointers"
+        ),
+        pytest.param(
+            ["int\t(*fns[2][2])(int) = {{a, b}, {c, d}};"],
+            id="matrix-of-function-pointers",
+        ),
         pytest.param(["t_point\tpoints[2] = {{1, 2}, {3, 4}};"], id="typedef-array"),
         pytest.param(["struct s\tlist[2] = {{1}, {2}};"], id="struct-array"),
-        pytest.param(["int\tmatrix[2][3] = {", "\t\t{1, 2, 3},", "\t\t{4, 5, 6}", "\t};"], id="multiline",),
-        pytest.param(["int\tvalues[3] =", "\t{1, 2, 3};"], id="brace-on-next-line",),
+        pytest.param(
+            ["int\tmatrix[2][3] = {", "\t\t{1, 2, 3},", "\t\t{4, 5, 6}", "\t};"],
+            id="multiline",
+        ),
+        pytest.param(
+            ["int\tvalues[3] =", "\t{1, 2, 3};"],
+            id="brace-on-next-line",
+        ),
     ],
 )
-
 def test_an_array_may_be_initialized_at_declaration(declaration):
     source = in_function(*declaration, "")
     assert "DECL_ASSIGN_LINE" not in names(check(source))
+
 
 @pytest.mark.parametrize(
     "declaration",
@@ -236,12 +249,15 @@ def test_an_array_may_be_initialized_at_declaration(declaration):
         pytest.param("int\tvalue = other[0];", id="scalar-from-element"),
         pytest.param("int\t(*ptr)[3] = {0};", id="pointer-to-array"),
         pytest.param("int\t*(*ptr)[3] = {0};", id="pointer-to-array-of-pointers"),
-        pytest.param("void\t(*fp)(int x[2]) = {0};", id="function-pointer-with-array-param"),
+        pytest.param(
+            "void\t(*fp)(int x[2]) = {0};", id="function-pointer-with-array-param"
+        ),
     ],
 )
 def test_other_declarations_still_cannot_be_initialized(declaration):
     source = in_function(declaration, "")
     assert "DECL_ASSIGN_LINE" in names(check(source))
+
 
 def test_an_array_initializer_does_not_excuse_its_neighbours():
     source = in_function(
