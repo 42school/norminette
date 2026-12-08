@@ -23,7 +23,8 @@ class CheckVariableDeclaration(Rule, Check):
     def run(self, context):
         """
         Variables can be declared as global or in the scope of a function
-        Only static variables, global variables, and constants can be initialised at declaration.
+        Only static variables, global variables, constants and arrays initialised with a
+        brace enclosed list can be initialised at declaration.
         Each variable must be declared on a separate line
         """
         i = 0
@@ -74,6 +75,16 @@ class CheckVariableDeclaration(Rule, Check):
             elif context.check_token(tmp, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             tmp += 1
+        # The declared object is an array when
+        # its name is directly followed by `[`
+        tmp = context.check_type_specifier(0)[1]
+        while context.peek_token(tmp) and not context.check_token(
+            tmp, ["IDENTIFIER", "SEMI_COLON"] + assigns
+        ):
+            tmp += 1
+        is_array = context.check_token(tmp, "IDENTIFIER") is True and bool(
+            context.check_token(context.skip_ws(tmp + 1), "LBRACKET")
+        )
         while context.peek_token(i) and context.check_token(i, "SEMI_COLON") is False:
             if context.check_token(i, "LPARENTHESIS") is True:
                 i = context.skip_nest(i)
@@ -83,6 +94,15 @@ class CheckVariableDeclaration(Rule, Check):
                 static_or_const = True
             if context.check_token(i, assigns) is True and static_or_const is False:
                 if context.scope.name == "GlobalScope":
+                    i += 1
+                    continue
+                if (
+                    is_array is True
+                    and context.check_token(i, "ASSIGN") is True
+                    and context.check_token(context.skip_ws(i + 1, nl=True), "LBRACE")
+                ):
+                    # Arrays may be initialised at declaration
+                    # like `int a[2] = {1, 2};`
                     i += 1
                     continue
                 context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
