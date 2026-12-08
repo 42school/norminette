@@ -1,4 +1,4 @@
-from norminette.rules import Rule, Check
+from norminette.rules import Check, Rule
 
 assigns = [
     "RIGHT_ASSIGN",
@@ -16,9 +16,7 @@ assigns = [
 
 
 class CheckVariableDeclaration(Rule, Check):
-    depends_on = (
-        "IsVarDeclaration",
-    )
+    depends_on = ("IsVarDeclaration",)
 
     def run(self, context):
         """
@@ -64,9 +62,10 @@ class CheckVariableDeclaration(Rule, Check):
             return False
         # `void *(*const f)(size_t) = malloc;` qualifies the declarator
         tmp = 0
-        while context.peek_token(tmp) and context.check_token(
-            tmp, ["SEMI_COLON"] + assigns
-        ) is False:
+        while (
+            context.peek_token(tmp)
+            and context.check_token(tmp, ["SEMI_COLON"] + assigns) is False
+        ):
             if (
                 context.check_token(tmp, "LPARENTHESIS") is True
                 and context.parenthesis_contain(tmp)[0] != "pointer"
@@ -75,6 +74,7 @@ class CheckVariableDeclaration(Rule, Check):
             elif context.check_token(tmp, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             tmp += 1
+
         def is_array_declarator(pos):
             pos = context.skip_ws(pos, nl=True)
             while context.peek_token(pos) and not context.check_token(
@@ -97,13 +97,10 @@ class CheckVariableDeclaration(Rule, Check):
                         i = context.skip_nest(rhs)
                         i += 1
                         continue
-                
-                    if (
-                        static_or_const is False
-                        and context.scope.name != "GlobalScope"
-                    ):
+
+                    if static_or_const is False and context.scope.name != "GlobalScope":
                         context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
-                
+
                     i += 1
                     continue
             if context.check_token(i, ["STATIC", "CONST"]) is True:

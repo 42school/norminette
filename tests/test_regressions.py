@@ -275,7 +275,6 @@ def test_an_array_initializer_does_not_excuse_its_neighbours():
     assert errors[0].highlights[0].lineno == 4
 
 
-
 @pytest.mark.parametrize(
     "declaration",
     [
@@ -289,5 +288,3 @@ def test_array_initialization_exception_does_not_leak_to_other_declarators(
     errors = names(check(in_function(declaration, "")))
     assert "DECL_ASSIGN_LINE" in errors
     assert "MULT_DECL_LINE" not in errors
-
-
