@@ -77,6 +77,8 @@ class CheckVariableDeclaration(Rule, Check):
             tmp += 1
         # The declared object is an array when
         # its name is directly followed by `[`
+        # `int a[2]` & `int *a[2]` & `void (*a[2])(void)` are arrays
+        # but `int (*a)[2]` is pointer to an array
         tmp = context.check_type_specifier(0)[1]
         while context.peek_token(tmp) and not context.check_token(
             tmp, ["IDENTIFIER", "SEMI_COLON"] + assigns
