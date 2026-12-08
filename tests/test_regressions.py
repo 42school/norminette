@@ -91,10 +91,14 @@ def test_json_survives_a_file_that_cannot_be_parsed(tmp_path):
 
 
 def test_a_const_argument_does_not_excuse_the_declaration(tmp_path):
-    source = "int\tmain(void)\n{\n\tvoid\t(*f)(const char *) = 0;\n\n\treturn (f != 0);\n}\n"
+    source = (
+        "int\tmain(void)\n{\n\tvoid\t(*f)(const char *) = 0;\n\n\treturn (f != 0);\n}\n"
+    )
     assert "DECL_ASSIGN_LINE" in names(check(source))
 
-    excused = "int\tmain(void)\n{\n\tvoid\t(*const f)(int) = 0;\n\n\treturn (f != 0);\n}\n"
+    excused = (
+        "int\tmain(void)\n{\n\tvoid\t(*const f)(int) = 0;\n\n\treturn (f != 0);\n}\n"
+    )
     assert "DECL_ASSIGN_LINE" not in names(check(excused))
 
 
@@ -145,7 +149,9 @@ def test_long_comment_does_not_move_the_comment_token():
     source = "int\tmain(void)\n{\n\t/*\n\t** " + "A" * 90 + "\n\t*/\n\treturn (0);\n}\n"
     file = check(source)
     scopes = [it for it in file.errors if it.name == "WRONG_SCOPE_COMMENT"]
-    assert [(it.highlights[0].lineno, it.highlights[0].column) for it in scopes] == [(3, 5)]
+    assert [(it.highlights[0].lineno, it.highlights[0].column) for it in scopes] == [
+        (3, 5)
+    ]
 
 
 def norminette(*args):
@@ -192,3 +198,93 @@ def test_an_unsupported_extension_is_a_failure(tmp_path):
     path = tmp_path / "notes.txt"
     path.write_text("hello\n")
     assert norminette(str(path)).returncode == 1
+
+
+def in_function(*lines):
+    body = "".join(f"\t{line}\n" if line else "\n" for line in lines)
+    return f"int\tmain(void)\n{{\n{body}\treturn (0);\n}}\n"
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        pytest.param(["int\tvalues[5] = {10, 20, 30, 40, 50};"], id="fixed"),
+        pytest.param(["int\tvalues[] = {10, 20, 30, 40, 50};"], id="inferred"),
+        pytest.param(["int\tvalues[5] = {1, 2};"], id="partial"),
+        pytest.param(["int\tvalues[5] = {0};"], id="zeroed"),
+        pytest.param(["int\tmatrix[2][3] = {{1, 2, 3}, {4, 5, 6}};"], id="matrix"),
+        pytest.param(["char\tname[] = {'C', 'e', 'n', '\\0'};"], id="char"),
+        pytest.param(["int\t*ptrs[2] = {&a, &b};"], id="array-of-pointers"),
+        pytest.param(
+            ["void\t(*fns[2])(void) = {a, b};"], id="array-of-function-pointers"
+        ),
+        pytest.param(
+            ["int\t(*fns[2][2])(int) = {{a, b}, {c, d}};"],
+            id="matrix-of-function-pointers",
+        ),
+        pytest.param(["t_point\tpoints[2] = {{1, 2}, {3, 4}};"], id="typedef-array"),
+        pytest.param(["struct s\tlist[2] = {{1}, {2}};"], id="struct-array"),
+        pytest.param(
+            ["int\tmatrix[2][3] = {", "\t\t{1, 2, 3},", "\t\t{4, 5, 6}", "\t};"],
+            id="multiline",
+        ),
+        pytest.param(
+            ["int\tvalues[3] =", "\t{1, 2, 3};"],
+            id="brace-on-next-line",
+        ),
+    ],
+)
+def test_an_array_may_be_initialized_at_declaration(declaration):
+    source = in_function(*declaration, "")
+    assert "DECL_ASSIGN_LINE" not in names(check(source))
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        pytest.param("int\tvalue = 42;", id="scalar"),
+        pytest.param("int\t*ptr = NULL;", id="pointer"),
+        pytest.param("struct s\tpoint = {1, 2};", id="struct"),
+        pytest.param('char\tname[] = "Censera";', id="string-literal"),
+        pytest.param("int\tvalue = other[0];", id="scalar-from-element"),
+        pytest.param("int\t(*ptr)[3] = {0};", id="pointer-to-array"),
+        pytest.param("int\t*(*ptr)[3] = {0};", id="pointer-to-array-of-pointers"),
+        pytest.param(
+            "void\t(*fp)(int x[2]) = {0};", id="function-pointer-with-array-param"
+        ),
+    ],
+)
+def test_other_declarations_still_cannot_be_initialized(declaration):
+    source = in_function(declaration, "")
+    assert "DECL_ASSIGN_LINE" in names(check(source))
+
+
+def test_an_array_initializer_does_not_excuse_its_neighbours():
+    source = in_function(
+        "int\tlist[3] = {1, 2, 3};",
+        "int\tvalue = 4;",
+        "int\tother;",
+        "",
+        "other = 5;",
+        "value = other;",
+    )
+    errors = [
+        error for error in check(source).errors if error.name == "DECL_ASSIGN_LINE"
+    ]
+    assert len(errors) == 1
+    assert errors[0].highlights[0].lineno == 4
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        pytest.param("int\ta[2] = {1, 2}, b = 3;", id="scalar-assignment"),
+        pytest.param("int\ta[2] = {1, 2}, b = {3};", id="scalar-brace-initializer"),
+    ],
+)
+def test_array_initialization_exception_does_not_leak_to_other_declarators(
+    declaration,
+):
+    errors = names(check(in_function(declaration, "")))
+    assert "DECL_ASSIGN_LINE" in errors
+    assert "MULT_DECL_LINE" not in errors

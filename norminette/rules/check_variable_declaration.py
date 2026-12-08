@@ -1,4 +1,4 @@
-from norminette.rules import Rule, Check
+from norminette.rules import Check, Rule
 
 assigns = [
     "RIGHT_ASSIGN",
@@ -16,14 +16,13 @@ assigns = [
 
 
 class CheckVariableDeclaration(Rule, Check):
-    depends_on = (
-        "IsVarDeclaration",
-    )
+    depends_on = ("IsVarDeclaration",)
 
     def run(self, context):
         """
         Variables can be declared as global or in the scope of a function
-        Only static variables, global variables, and constants can be initialised at declaration.
+        Only static variables, global variables, constants and arrays initialised with a
+        brace enclosed list can be initialised at declaration.
         Each variable must be declared on a separate line
         """
         i = 0
@@ -63,9 +62,10 @@ class CheckVariableDeclaration(Rule, Check):
             return False
         # `void *(*const f)(size_t) = malloc;` qualifies the declarator
         tmp = 0
-        while context.peek_token(tmp) and context.check_token(
-            tmp, ["SEMI_COLON"] + assigns
-        ) is False:
+        while (
+            context.peek_token(tmp)
+            and context.check_token(tmp, ["SEMI_COLON"] + assigns) is False
+        ):
             if (
                 context.check_token(tmp, "LPARENTHESIS") is True
                 and context.parenthesis_contain(tmp)[0] != "pointer"
@@ -74,11 +74,35 @@ class CheckVariableDeclaration(Rule, Check):
             elif context.check_token(tmp, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             tmp += 1
+
+        def is_array_declarator(pos):
+            pos = context.skip_ws(pos, nl=True)
+            while context.peek_token(pos) and not context.check_token(
+                pos, ["IDENTIFIER", "COMMA", "SEMI_COLON"] + assigns
+            ):
+                pos += 1
+            return context.check_token(pos, "IDENTIFIER") is True and bool(
+                context.check_token(context.skip_ws(pos + 1, nl=True), "LBRACKET")
+            )
+
+        is_array = is_array_declarator(context.check_type_specifier(0)[1])
         while context.peek_token(i) and context.check_token(i, "SEMI_COLON") is False:
             if context.check_token(i, "LPARENTHESIS") is True:
                 i = context.skip_nest(i)
             if context.check_token(i, "ASSIGN") is True:
                 passed_assign = True
+                rhs = context.skip_ws(i + 1, nl=True)
+                if context.check_token(rhs, "LBRACE") is True:
+                    if is_array is True:
+                        i = context.skip_nest(rhs)
+                        i += 1
+                        continue
+
+                    if static_or_const is False and context.scope.name != "GlobalScope":
+                        context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
+
+                    i += 1
+                    continue
             if context.check_token(i, ["STATIC", "CONST"]) is True:
                 static_or_const = True
             if context.check_token(i, assigns) is True and static_or_const is False:
@@ -86,7 +110,9 @@ class CheckVariableDeclaration(Rule, Check):
                     i += 1
                     continue
                 context.new_error("DECL_ASSIGN_LINE", context.peek_token(i))
-            if context.check_token(i, "COMMA") is True and passed_assign is False:
-                context.new_error("MULT_DECL_LINE", context.peek_token(i))
+            if context.check_token(i, "COMMA") is True:
+                if passed_assign is False:
+                    context.new_error("MULT_DECL_LINE", context.peek_token(i))
+                is_array = is_array_declarator(i + 1)
             i += 1
         return False, 0
